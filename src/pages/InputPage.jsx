@@ -97,7 +97,7 @@ const InputPage = ({ onToast }) => {
           final_category: data.final_category,
           severity: data.predicted_severity || data.severity,
           priority_flag: data.priority_flag,
-          confidence: data.confidence,
+          confidence: data.confidence || data.confidence_category,
           confidence_category: data.confidence_category,
           confidence_severity: data.confidence_severity,
           location: form.location,
@@ -108,13 +108,14 @@ const InputPage = ({ onToast }) => {
           aiAnalysis: data
         };
         
+        // Always cache to localStorage for instant OutputPage access
+        localStorage.setItem(`complaint_${id}`, JSON.stringify(complaintData));
+
         try {
           await apiService.saveComplaint(complaintData);
           console.log('Complaint saved to database:', complaintData);
         } catch (error) {
-          console.error('Failed to save complaint to database:', error);
-          // Fallback to localStorage if API fails
-          localStorage.setItem(`complaint_${id}`, JSON.stringify(complaintData));
+          console.error('Failed to save complaint to database (cached locally):', error);
         }
 
         setForm({ text: "", category: "Auto Detect with AI", zone: "", trainNo: "", location: "", locationType: "text", coordinates: null });
@@ -123,7 +124,7 @@ const InputPage = ({ onToast }) => {
         // Navigate to output page
         setTimeout(() => {
           navigate(`/app/output/${id}`);
-        }, 1000);
+        }, 800);
       } else {
         onToast('Failed to analyze complaint', 'error');
       }
@@ -167,7 +168,12 @@ const InputPage = ({ onToast }) => {
       localStorage.setItem(`complaint_${id}`, JSON.stringify(mockData));
       
       setForm({ text: "", category: "Auto Detect with AI", zone: "", trainNo: "", location: "", locationType: "text", coordinates: null });
-      onToast(`Complaint ${id} submitted and queued for AI analysis`);
+      onToast(`Complaint ${id} submitted (AI analysis demo mode)`);
+
+      // Navigate to output page in fallback mode too
+      setTimeout(() => {
+        navigate(`/app/output/${id}`);
+      }, 800);
     } finally {
       setSubmitting(false);
     }
