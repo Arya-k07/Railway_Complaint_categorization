@@ -4,6 +4,7 @@
   "description": "AI-Powered Intelligent Complaint Categorization & Pattern Detection System for Indian Railways",
   "private": true,
   "dependencies": {
+    "@supabase/supabase-js": "^2.97.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
@@ -21,7 +22,11 @@
     "sqlite3": "^5.1.7"
   },
   "scripts": {
-    "start": "react-scripts start",
+    "start": "node server-supabase.js",
+    "dev": "nodemon server-supabase.js",
+    "start:sqlite": "node server.js",
+    "dev:sqlite": "nodemon server.js",
+    "client": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"

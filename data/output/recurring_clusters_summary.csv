@@ -1,0 +1,10 @@
+cluster_id,total_complaints,dominant_category,top_keywords,active_days,high_severity_count,recurring_issue_flag
+0,407,Food Quality,"water, train, pnr, latur, coach, water train, supply, sir, water supply, drinking water",89,14,True
+1,295,Ticketing Problems,"ac, ac working, working, train, coach, coaches, ac coach, ac coaches, tier, train ac",87,10,True
+2,293,Ticketing Problems,"ticket, tatkal, refund, pnr, confirmed, booked, sir, tatkal ticket, help, cancelled",86,15,True
+3,1086,Ticketing Problems,"pnr, train, help, plz, seat, plz help, working, pnr train, train pnr, pls",90,98,True
+4,411,Staff Behavior,"railway, station, railway station, rs, delhi, platform, new, sir, mrp, vendor",88,8,True
+5,454,Delay Issues,"sir, please, trains, sir please, train, daily, sir train, delayed, grp, provide",90,10,True
+6,486,Cleanliness,"coach, action, take, train, train coach, please, take action, please take, express, pls",89,22,True
+7,1143,Ticketing Problems,"please, food, train, tickets, irctc, railways, service, any, express, also",90,55,True
+8,480,Delay Issues,"late, time, train, running, hours, running late, hrs, trains, train running, today",89,39,True

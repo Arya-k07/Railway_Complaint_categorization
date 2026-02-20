@@ -2,6 +2,7 @@ import React from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 import { useTheme } from "../contexts/ThemeContext";
+import { useAuth } from "../contexts/AuthContext";
 
 const NAV_ITEMS = [
   { id: "dashboard", icon: "📊", label: "Dashboard", path: "/app/dashboard" },
@@ -11,8 +12,14 @@ const NAV_ITEMS = [
 
 const Sidebar = ({ collapsed, setCollapsed }) => {
   const { isDark } = useTheme();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   const isActive = (path) => {
     if (path === "/app/output") {
@@ -84,7 +91,19 @@ const Sidebar = ({ collapsed, setCollapsed }) => {
       {!collapsed && (
         <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700">
           <div className="text-gray-500 dark:text-gray-400 text-xs font-medium uppercase tracking-wider mb-1">Signed in as</div>
-          <div className="text-gray-900 dark:text-gray-100 text-sm truncate font-mono">officer@railintel.gov.in</div>
+          <div className="text-gray-900 dark:text-gray-100 text-sm truncate font-mono mb-3">
+            {user?.email || "officer@railintel.gov.in"}
+          </div>
+          <button
+            onClick={handleLogout}
+            className={`w-full px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              isDark
+                ? 'bg-red-600 hover:bg-red-700 text-white'
+                : 'bg-red-500 hover:bg-red-600 text-white'
+            }`}
+          >
+            Logout
+          </button>
         </div>
       )}
     </aside>

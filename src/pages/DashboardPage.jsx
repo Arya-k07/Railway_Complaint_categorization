@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTheme } from "../contexts/ThemeContext";
 import {
   PieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, CartesianGrid,
@@ -9,9 +10,11 @@ import ChartTooltip from "../components/ChartTooltip";
 import { PIE_DATA, LINE_DATA, BAR_DATA, SCATTER_DATA } from "../data/chartData";
 import ComplaintCard from "../components/ComplaintCard";
 import { formatDate } from "../utils/helpers";
+import apiService from "../services/apiService";
 
 const DashboardPage = ({ onToast }) => {
   const { isDark } = useTheme();
+  const navigate = useNavigate();
   const [complaints, setComplaints] = useState([]);
   const [stats, setStats] = useState({
     total: 0,
@@ -20,22 +23,40 @@ const DashboardPage = ({ onToast }) => {
     highPriority: 0,
   });
 
+  // SectionCard component
+  const SectionCard = ({ title, children }) => (
+    <div className={`rounded-lg p-6 ${
+      isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
+    } shadow-lg border`}>
+      <h2 className={`text-lg font-semibold mb-4 ${
+        isDark ? 'text-white' : 'text-gray-900'
+      }`}>
+        {title}
+      </h2>
+      {children}
+    </div>
+  );
+
   useEffect(() => {
-    // Load complaints from localStorage
-    const storedComplaints = Object.keys(localStorage)
-      .filter(key => key.startsWith('complaint_'))
-      .map(key => JSON.parse(localStorage.getItem(key)))
-      .sort((a, b) => new Date(b.date) - new Date(a.date));
-
-    setComplaints(storedComplaints);
-
-    // Calculate stats
-    const total = storedComplaints.length;
-    const pending = storedComplaints.filter(c => c.status === 'pending').length;
-    const resolved = storedComplaints.filter(c => c.status === 'resolved').length;
-    const highPriority = storedComplaints.filter(c => c.severity === 'HIGH').length;
-
-    setStats({ total, pending, resolved, highPriority });
+    const fetchData = async () => {
+      try {
+        const [complaintsData, statsData] = await Promise.all([
+          apiService.getComplaints(),
+          apiService.getStats(),
+        ]);
+        const list = Array.isArray(complaintsData) ? complaintsData : [];
+        setComplaints(list);
+        setStats({
+          total: statsData.totalComplaints ?? list.length,
+          pending: statsData.todayComplaints ?? 0,
+          resolved: statsData.mediumSeverity ?? 0,
+          highPriority: statsData.highSeverity ?? 0,
+        });
+      } catch (err) {
+        console.error('Dashboard fetch error:', err);
+      }
+    };
+    fetchData();
   }, []);
 
   return (
@@ -52,32 +73,32 @@ const DashboardPage = ({ onToast }) => {
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <StatCard
-          title="Total Complaints"
+          label="Total Complaints"
           value={stats.total}
+          isNum={true}
           icon="📊"
-          color="blue"
-          isDark={isDark}
+          colorVariant="blue"
         />
         <StatCard
-          title="Pending"
+          label="Today's Complaints"
           value={stats.pending}
+          isNum={true}
           icon="⏳"
-          color="yellow"
-          isDark={isDark}
+          colorVariant="orange"
         />
         <StatCard
-          title="Resolved"
+          label="Medium Severity"
           value={stats.resolved}
+          isNum={true}
           icon="✅"
-          color="green"
-          isDark={isDark}
+          colorVariant="green"
         />
         <StatCard
-          title="High Priority"
+          label="High Priority"
           value={stats.highPriority}
+          isNum={true}
           icon="🚨"
-          color="red"
-          isDark={isDark}
+          colorVariant="pink"
         />
       </div>
 
@@ -88,29 +109,11 @@ const DashboardPage = ({ onToast }) => {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {complaints.slice(0, 6).map((complaint) => (
-            <div key={complaint.id}>
-              <ComplaintCard
-                complaint={complaint}
-                onClick={() => onToast(`Viewing complaint #${complaint.id}`, 'info')}
-                isDark={isDark}
-              />
-              <p className={`text-sm font-medium mb-1 ${isDark ? 'text-gray-100' : 'text-gray-900'}`}>
-                {complaint.text.substring(0, 100)}...
-              </p>
-              <div className={`text-xs font-mono ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                {complaint.location} • {formatDate(complaint.timestamp)}
-              </div>
-              <button
-                onClick={() => navigate(`/app/output/${complaint.id}`)}
-                className={`px-3 py-1 text-xs rounded transition-colors ${
-                  isDark
-                    ? 'bg-blue-600 text-white hover:bg-blue-700'
-                    : 'bg-blue-500 text-white hover:bg-blue-600'
-                }`}
-              >
-                View Details
-              </button>
-            </div>
+            <ComplaintCard
+              key={complaint.id}
+              complaint={complaint}
+              onView={() => navigate(`/app/output/${complaint.id}`)}
+            />
           ))}
         </div>
       </div>
@@ -121,11 +124,11 @@ const DashboardPage = ({ onToast }) => {
           <ResponsiveContainer width="100%" height={250}>
             <PieChart>
               <Pie
-                data={recentComplaints.length > 0 ? [
-                  { name: "Service Delay", value: recentComplaints.filter(c => c.category === "Service Delay").length, fill: "#3B82F6" },
-                  { name: "Cleanliness", value: recentComplaints.filter(c => c.category === "Cleanliness").length, fill: "#8B5CF6" },
-                  { name: "Facility", value: recentComplaints.filter(c => c.category === "Facility").length, fill: "#10B981" },
-                  { name: "Staff Behavior", value: recentComplaints.filter(c => c.category === "Staff Behavior").length, fill: "#F59E0B" },
+                data={complaints.length > 0 ? [
+                  { name: "Service Delay", value: complaints.filter(c => c.category === "Service Delay").length, fill: "#3B82F6" },
+                  { name: "Cleanliness", value: complaints.filter(c => c.category === "Cleanliness").length, fill: "#8B5CF6" },
+                  { name: "Facility", value: complaints.filter(c => c.category === "Facility").length, fill: "#10B981" },
+                  { name: "Staff Behavior", value: complaints.filter(c => c.category === "Staff Behavior").length, fill: "#F59E0B" },
                 ] : [
                   { name: "No Data", value: 1, fill: "#E5E7EB" }
                 ]}
@@ -135,7 +138,7 @@ const DashboardPage = ({ onToast }) => {
                 fill="#8884d8"
                 dataKey="value"
               >
-                {recentComplaints.length > 0 ? (
+                {complaints.length > 0 ? (
                   PIE_DATA.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.fill} />
                   ))
@@ -149,7 +152,7 @@ const DashboardPage = ({ onToast }) => {
 
         <SectionCard title="Daily Complaints Trend">
           <ResponsiveContainer width="100%" height={250}>
-            <LineChart data={recentComplaints.length > 0 ? LINE_DATA : [
+            <LineChart data={complaints.length > 0 ? LINE_DATA : [
               { date: "Mon", complaints: 0 },
               { date: "Tue", complaints: 0 },
               { date: "Wed", complaints: 0 },

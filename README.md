@@ -98,7 +98,49 @@ npm run build
 
 ---
 
-## 📊 Mock Data
+## �️ Database Options
+
+### Option 1: Supabase (Cloud PostgreSQL) ⭐ **Recommended**
+
+This project now supports **Supabase** as a cloud-based database backend!
+
+**Benefits:**
+- ☁️ Cloud-hosted PostgreSQL database
+- 🔒 Built-in authentication and Row Level Security
+- 🚀 Production-ready with auto-scaling
+- 💾 Automated backups
+- 📊 Real-time subscriptions (for future features)
+- 🆓 Free tier available
+
+**Quick Setup:**
+```bash
+# 1. Copy environment template
+cp .env.example .env
+
+# 2. Add your Supabase credentials to .env
+# Get them from https://supabase.com
+
+# 3. Install backend dependencies
+npm install
+
+# 4. Start the Supabase-enabled backend
+npm run start
+```
+
+📚 **[Read the full Supabase setup guide →](SUPABASE-SETUP.md)**
+
+### Option 2: SQLite (Local Database)
+
+For quick local development:
+```bash
+npm run start:sqlite
+```
+
+Uses the legacy SQLite backend (`server.js`) with a local `.db` file.
+
+---
+
+## �📊 Mock Data
 
 - **15 complaint records** across 7 categories and 3 severities
 - **Chart data** for Pie, Line, Bar, and Scatter plots

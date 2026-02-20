@@ -5,9 +5,9 @@ import {
   PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer,
 } from "recharts";
-import { COMPLAINTS } from "../data/complaints";
 import { getSeverityClasses, formatDate } from "../utils/helpers";
 import ChartTooltip from "../components/ChartTooltip";
+import apiService from "../services/apiService";
 
 const OutputPage = () => {
   const { complaintId } = useParams();
@@ -15,16 +15,33 @@ const OutputPage = () => {
   const navigate = useNavigate();
   const [complaint, setComplaint] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    // Load complaint from localStorage
-    const stored = localStorage.getItem(`complaint_${complaintId}`);
-    if (stored) {
-      setComplaint(JSON.parse(stored));
-    } else {
-      navigate("/complaints");
-    }
-    setLoading(false);
+    const loadComplaint = async () => {
+      // Try localStorage first
+      const stored = localStorage.getItem(`complaint_${complaintId}`);
+      if (stored) {
+        setComplaint(JSON.parse(stored));
+        setLoading(false);
+        return;
+      }
+      // Otherwise fetch from API
+      try {
+        const data = await apiService.getComplaint(complaintId);
+        if (data && (data.id || data.complaint)) {
+          const c = data.complaint || data;
+          setComplaint(c);
+          localStorage.setItem(`complaint_${complaintId}`, JSON.stringify(c));
+        } else {
+          setError("Complaint not found.");
+        }
+      } catch (err) {
+        setError("Failed to load complaint.");
+      }
+      setLoading(false);
+    };
+    loadComplaint();
   }, [complaintId, navigate]);
 
   if (loading) {
@@ -35,14 +52,14 @@ const OutputPage = () => {
     );
   }
 
-  if (!complaint) {
+  if (!complaint || error) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className={`text-center ${isDark ? 'text-white' : 'text-gray-900'}`}>
           <h2 className="text-2xl font-bold mb-4">Complaint Not Found</h2>
-          <p className="mb-4">The complaint you're looking for doesn't exist.</p>
+          <p className="mb-4">{error || "The complaint you're looking for doesn't exist."}</p>
           <button
-            onClick={() => navigate("/complaints")}
+            onClick={() => navigate("/app/complaints")}
             className={`px-6 py-2 rounded-lg font-medium ${
               isDark 
                 ? 'bg-blue-600 hover:bg-blue-700 text-white' 
@@ -56,14 +73,23 @@ const OutputPage = () => {
     );
   }
 
-  const getSeverityColor = (severity) => {
-    switch (severity) {
-      case "HIGH": return "text-red-600";
-      case "MEDIUM": return "text-yellow-600";
-      case "LOW": return "text-green-600";
-      default: return "text-gray-600";
-    }
-  };
+  // Prepare chart data
+  const confData = complaint ? [
+    { name: complaint.final_category || complaint.category, value: (complaint.confidence || 0.85) * 100 },
+    { name: "Other", value: (1 - (complaint.confidence || 0.85)) * 100 }
+  ] : [];
+
+  const catComparison = complaint ? [
+    { name: complaint.final_category || complaint.category, value: (complaint.confidence_category || 0.85) * 100 },
+    { name: "Other", value: Math.max(0, (1 - (complaint.confidence_category || 0.85)) * 100) }
+  ] : [];
+
+  // Load similar complaints from localStorage or use empty array
+  const similar = complaint ? Object.keys(localStorage)
+    .filter(key => key.startsWith('complaint_') && key !== `complaint_${complaintId}`)
+    .map(key => JSON.parse(localStorage.getItem(key)))
+    .filter(c => c.cluster === complaint.cluster)
+    .slice(0, 3) : [];
 
   return (
    <>

@@ -1,0 +1,35 @@
+{
+  "name": "rail-complaint-system-backend",
+  "version": "2.0.0",
+  "description": "Backend server for Rail Complaint System with Supabase integration",
+  "main": "server-supabase.js",
+  "scripts": {
+    "start": "node server-supabase.js",
+    "dev": "nodemon server-supabase.js",
+    "start:sqlite": "node server.js",
+    "dev:sqlite": "nodemon server.js",
+    "test": "echo \"No tests specified yet\" && exit 0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.3",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "express-validator": "^7.3.1",
+    "jsonwebtoken": "^9.0.3",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "keywords": [
+    "railway",
+    "complaints",
+    "supabase",
+    "postgresql",
+    "api"
+  ],
+  "author": "",
+  "license": "MIT"
+}

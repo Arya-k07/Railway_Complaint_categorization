@@ -2,7 +2,7 @@ import React from "react";
 import { formatDate, truncateText } from "../utils/helpers";
 
 const ComplaintCard = ({ complaint, onView }) => {
-  const { id, text, category, severity, date, confidence } = complaint;
+  const { id, text, category, severity, date, timestamp, confidence } = complaint;
 
   const getCardColor = (category) => {
     const colors = {
@@ -37,7 +37,7 @@ const ComplaintCard = ({ complaint, onView }) => {
             #{id}
           </span>
         </div>
-        <span className="text-gray-500 dark:text-gray-400 font-mono text-xs flex-shrink-0">{formatDate(date)}</span>
+        <span className="text-gray-500 dark:text-gray-400 font-mono text-xs flex-shrink-0">{formatDate(date || timestamp)}</span>
       </div>
 
       {/* Text */}

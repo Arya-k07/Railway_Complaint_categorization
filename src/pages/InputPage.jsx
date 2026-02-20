@@ -4,6 +4,7 @@ import { CATEGORIES } from "../data/complaints";
 import { generateId } from "../utils/helpers";
 import { useNavigate } from "react-router-dom";
 import LocationMap from "../components/LocationMap";
+import apiService from "../services/apiService";
 
 const MAX_CHARS = 500;
 
