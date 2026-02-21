@@ -1,6 +1,30 @@
-node_modules
+# Dependencies
+node_modules/
+frontend/node_modules/
+backend/node_modules/
+
+# Environment variables
 .env
+backend/.env
+
+# Large model files (exceed GitHub 100MB limit)
 finetune/model.safetensors
+backend/finetune/model.safetensors
+*.safetensors
+
+# Python cache
 __pycache__/
-scripts/__pycache__/
+**/__pycache__/
 *.pyc
+*.pyo
+
+# Database files
+*.db
+backend/rail_complaints.db
+
+# Build output
+frontend/build/
+
+# Logs
+*.log
+npm-debug.log*

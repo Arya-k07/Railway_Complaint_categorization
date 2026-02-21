@@ -1,50 +1,15 @@
 {
   "name": "rail-complaint-system",
   "version": "1.0.0",
-  "description": "AI-Powered Intelligent Complaint Categorization & Pattern Detection System for Indian Railways",
+  "description": "AI-Powered Railway Complaint System — monorepo root",
   "private": true,
-  "dependencies": {
-    "@supabase/supabase-js": "^2.97.0",
-    "bcryptjs": "^3.0.3",
-    "cors": "^2.8.6",
-    "dotenv": "^17.3.1",
-    "express": "^5.2.1",
-    "express-validator": "^7.3.1",
-    "gsap": "^3.12.4",
-    "jsonwebtoken": "^9.0.3",
-    "leaflet": "^1.9.4",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-leaflet": "^5.0.0",
-    "react-router-dom": "^7.13.0",
-    "react-scripts": "5.0.1",
-    "recharts": "^2.10.3",
-    "sqlite3": "^5.1.7"
-  },
   "scripts": {
-    "start": "node server-supabase.js",
-    "dev": "nodemon server-supabase.js",
-    "start:sqlite": "node server.js",
-    "dev:sqlite": "nodemon server.js",
-    "client": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version"
-    ]
+    "install:backend": "cd backend && npm install",
+    "install:frontend": "cd frontend && npm install",
+    "install:all": "npm run install:backend && npm run install:frontend",
+    "start:backend": "cd backend && npm start",
+    "dev:backend": "cd backend && npm run dev",
+    "start:frontend": "cd frontend && npm start",
+    "build:frontend": "cd frontend && npm run build"
   }
 }
